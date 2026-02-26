@@ -98,7 +98,7 @@ static void print_memory_usage(void) {
     register char *sp __asm__("sp");
     size_t stack_used = (size_t)(&__StackTop - sp);
 
-    printf("Memory Usage (Optimized Multi-Core, No FIFO):\n");
+    printf("Memory Usage:\n");
     printf("  .data  (initialized globals): %zu bytes\n", data_size);
     printf("  .bss   (zero-init globals):   %zu bytes\n", bss_size);
     printf("  Stack  (reserved):            %zu bytes\n", stack_size);
@@ -108,8 +108,6 @@ static void print_memory_usage(void) {
     printf("  Total RAM:                    %zu KB\n", total_ram / 1024);
     printf("  RAM free (approx):            %zu bytes\n",
            total_ram - data_size - bss_size - stack_size);
-    printf("\n  Core 0 result buffer:         %zu bytes\n", sizeof(core0_result));
-    printf("  Core 1 result buffer:         %zu bytes\n", sizeof(core1_result));
 }
 
 // ============================================================

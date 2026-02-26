@@ -34,8 +34,11 @@ int resized_height = 0;
 uint32_t start_time_us = 0;
 uint32_t end_time_us = 0;
 
-// Memory measurement
-extern char __StackLimit, __bss_end__;
+// Memory measurement (linker symbols for real memory info)
+extern char __data_start__, __data_end__;
+extern char __bss_start__, __bss_end__;
+extern char __StackLimit, __StackTop;
+extern char __end__;
 extern char __HeapLimit;
 
 // Shared output buffer for ASCII characters
@@ -353,26 +356,25 @@ void core1_entry() {
 // Memory usage
 // ============================================================
 void print_memory_usage(void) {
-    size_t static_memory = sizeof(buf_rgb_core0)     + sizeof(buf_resized_core0) +
-                           sizeof(buf_gray_core0)    + sizeof(buf_ascii_core0)   +
-                           sizeof(buf_rgb_core1)     + sizeof(buf_resized_core1) +
-                           sizeof(buf_gray_core1)    + sizeof(buf_ascii_core1)   +
-                           sizeof(output_buffer);
+    size_t data_size = (size_t)(&__data_end__ - &__data_start__);
+    size_t bss_size  = (size_t)(&__bss_end__ - &__bss_start__);
+    size_t stack_size = (size_t)(&__StackTop - &__StackLimit);
+    size_t heap_size  = (size_t)(&__HeapLimit - &__end__);
+    size_t total_ram = 520 * 1024;
 
-    size_t heap_used  = 0;
-    size_t total_ram  = 520 * 1024; // RP2350 has 520KB SRAM
+    register char *sp __asm__("sp");
+    size_t stack_used = (size_t)(&__StackTop - sp);
 
-    printf("Memory Usage (Dual-Core):\n");
-    printf("  Core 0 buffers: %zu bytes\n",
-           sizeof(buf_rgb_core0) + sizeof(buf_resized_core0) +
-           sizeof(buf_gray_core0) + sizeof(buf_ascii_core0));
-    printf("  Core 1 buffers: %zu bytes\n",
-           sizeof(buf_rgb_core1) + sizeof(buf_resized_core1) +
-           sizeof(buf_gray_core1) + sizeof(buf_ascii_core1));
-    printf("  Output buffer: %zu bytes\n", sizeof(output_buffer));
-    printf("  Total static allocation: %zu bytes\n", static_memory);
-    printf("  Heap used: %zu bytes\n", heap_used);
-    printf("  Available RAM: %zu KB\n", total_ram / 1024);
+    printf("Memory Usage:\n");
+    printf("  .data  (initialized globals): %zu bytes\n", data_size);
+    printf("  .bss   (zero-init globals):   %zu bytes\n", bss_size);
+    printf("  Stack  (reserved):            %zu bytes\n", stack_size);
+    printf("  Stack  (Core 0 used):         %zu bytes\n", stack_used);
+    printf("  Heap   (available):           %zu bytes\n", heap_size);
+    printf("  Total static (data+bss):      %zu bytes\n", data_size + bss_size);
+    printf("  Total RAM:                    %zu KB\n", total_ram / 1024);
+    printf("  RAM free (approx):            %zu bytes\n",
+        total_ram - data_size - bss_size - stack_size);
 }
 
 // ============================================================
@@ -426,11 +428,11 @@ void process_image(void) {
         tight_loop_contents();
     }
 
-    // Print the complete output (included in timing to match single-core version)
-    printf("%s", output_buffer);
-
-    // Record end time (after output, same as single-core putchar timing)
+    // Record end time before output printing for fair compute comparison
     end_time_us = time_us_32();
+
+    // Print the complete output
+    printf("%s", output_buffer);
 
     uint32_t elapsed_us = end_time_us - start_time_us;
     double elapsed_ms   = elapsed_us / 1000.0;
