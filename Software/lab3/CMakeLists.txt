@@ -43,7 +43,7 @@ message(BSP_SOURCES="${BSP_SOURCES}")
 
 # Add executable. Default name is the project name, version 0.1
 include_directories(../../bsp) # Add include files for the bsp
-add_executable(Lab3 sdf_freertos_rp2350_embedded.c ppm_io.c ${BSP_SOURCES})
+add_executable(Lab3 main.c sdf_engine.c sdf_functions.c sdf_actors.c ppm_io.c ${BSP_SOURCES})
 
 pico_set_program_name(Lab3 "Lab3")
 pico_set_program_version(Lab3 "0.1")
