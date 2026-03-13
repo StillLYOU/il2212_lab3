@@ -71,7 +71,7 @@ ${{\color{red}\Huge{\textsf{  Note: Make sure that SW9 is in position 'DBG Power
 6) Now the project setup is complete and we can run it on the board. To do this, select `Run and Debug` symbol on the left menu bar (4th from the top).
 7) Make sure `Pico Debug (Cortex-Debug)` is selected and press the green play button. This will trigger the compilation of the project, transfer the binary to the board, and start a debug session. An automatic breakpoint is set at the beginning of `main()`.
 8) Resume execution by pressing the `Continue` button in the debug menu, or press `F5`. Now the program is running on your board.
-
+ 
 The expected functionality of the example project is described [here](#example-project). The project uses all peripherals of the board and is therefore a good start to verify that your hardware is functioning correctly.
 
 ### Creating a new ES-Lab-Kit project
